@@ -19,6 +19,17 @@ import { recordIsLive } from "@/lib/serving/entitlement";
 export const TELEGRAM_HANDLE = "agggrro";
 export const TELEGRAM_URL = `https://t.me/${TELEGRAM_HANDLE}`;
 
+/**
+ * What a public page puts in the chat for the visitor (ADR-0040). One sentence,
+ * the same in both languages: the person who answers it reads Russian, and the
+ * link's own label is what the page translates.
+ */
+export const TELEGRAM_LEAD_TEXT = "Нужен доступ к CreoSmith.";
+
+export function telegramLeadUrl(): string {
+  return `${TELEGRAM_URL}?text=${encodeURIComponent(TELEGRAM_LEAD_TEXT)}`;
+}
+
 export interface AccessRow {
   plan_type: Database["public"]["Enums"]["plan_type"];
   status: Database["public"]["Enums"]["subscription_status"];

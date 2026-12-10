@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Prata, Onest, IBM_Plex_Mono } from "next/font/google";
 import { getDict } from "@/lib/i18n/server";
-import { getCdnHost } from "@/lib/site";
+import { getCdnHost, getSiteUrl } from "@/lib/site";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import { WebAnalytics } from "@/components/WebAnalytics";
 import "./globals.css";
@@ -50,7 +50,11 @@ const plexMono = IBM_Plex_Mono({
  */
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getDict();
-  return { title: dict.meta.title, description: dict.meta.description };
+  return {
+    metadataBase: new URL(getSiteUrl()),
+    title: dict.meta.title,
+    description: dict.meta.description,
+  };
 }
 
 export default async function RootLayout({

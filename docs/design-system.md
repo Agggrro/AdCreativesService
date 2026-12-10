@@ -606,8 +606,9 @@ interactive ads*, and a link to the Telegram chat. `AccessNotice` is a `Notice` 
 with the link in its `action` slot — not a second box that copies it. It replaced a strip that hung
 under the top bar on every page: a visitor who had decided nothing read it first on every
 page, and an account without access read it on pages that had nothing to do with it. A
-signed-out visitor now learns about the closed beta from the landing's note, and the account
-menu carries the state.
+signed-out visitor asks for access from the landing's Telegram link, and from the same link
+under each free tool ([ADR-0040](decisions/0040-indexable-locales-and-the-public-request.md)).
+The account menu carries the state.
 
 - **Tone `info`, and only `info`.** The notice informs; it is not an action, so it never wears
   the accent, and it is not an alarm, so it is not `dead`. Tint `info-bg` with `info` text —
@@ -715,7 +716,7 @@ segment instead.
 ### Landing hero — one well, switched by tabs
 
 The landing page (`/`) opens on one screen at 1280×720. From `lg` up the left column is the
-headline (`display-sm`, §4), a one-line pitch, the primary CTA and, for a signed-out visitor, the closed-beta note; the
+headline (`display-sm`, §4), a one-line pitch, the primary CTA and, for a signed-out visitor, one text link to request access on Telegram ([ADR-0040](decisions/0040-indexable-locales-and-the-public-request.md)); the
 right column is a segmented template switcher above a single **demo well** (§7). Below `lg`
 they stack in that order. There is no logo stage — the lockup in the bar is the brand, and
 the first screen belongs to the offer and the proof
@@ -753,7 +754,10 @@ highest on a marketing-adjacent surface.
 - **One well, same as anywhere.** The validator plays a real ad, so it gets the serving
   well (§7) and the page gets no second one.
 - **Accent budget is one**, spent on the single primary that starts a run. A tool page is a
-  workbench: everything else on it is secondary or a link.
+  workbench: everything else on it is secondary or a link. The validator, and the generator's
+  stage, end with one text link — the same Telegram request as the landing
+  ([ADR-0040](decisions/0040-indexable-locales-and-the-public-request.md)). It is not a button
+  and it spends no accent. The generator's edit screen does not carry it.
 - **One click starts a run.** The page has a single verb. Analysis and playback are two
   mechanisms, not two steps the visitor performs.
 - **The bar is the tools' own** (`ToolBar`; [ADR-0038](decisions/0038-creative-workspace.md)): 48px,
@@ -1326,11 +1330,14 @@ Movement is slow and few. Nothing bounces, nothing springs.
   11px uppercase, labelled `RU` / `EN` — language codes, never flags (a flag denotes a
   country, not a language). It sits in the top bar for a signed-out visitor and in the
   account menu for a signed-in one ([ADR-0037](decisions/0037-reduced-navigation-and-copy.md)).
-- The choice persists in a **cookie**, written server-side, so the landing page and the
-  dashboard always agree within a browser. It is deliberately *not* on the user record yet:
-  adding a `locale` column is a schema migration, and a display preference is not a good
-  reason to put one inside a styling release. The consequence is small and stated: a
-  different browser starts at the default locale.
+- The switcher's segments are **links to `?hl=ru` and `?hl=en`** on the current address
+  ([ADR-0040](decisions/0040-indexable-locales-and-the-public-request.md)). The parameter
+  selects the language of that response, which is what a crawler can index; middleware then
+  writes the cookie, so the landing page and the dashboard still agree within a browser.
+  English without the parameter is the canonical English page. The choice is deliberately
+  *not* on the user record: adding a `locale` column is a schema migration, and a display
+  preference is not a good reason to put one inside a styling release. A different browser
+  starts at the default locale, which is English.
 - **Not everything visible is UI copy.** Template names and descriptions come from the
   `templates` table and stay as authored — and so do a template's **`config_schema` field
   labels, help text, and select-option labels**. They are the one place a Russian user sees

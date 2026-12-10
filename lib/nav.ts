@@ -1,4 +1,5 @@
 import type { Dict } from "@/lib/i18n/dictionaries";
+import { withLocale, type Locale } from "@/lib/i18n/locale";
 import type { TopBarLink } from "@/components/TopBar";
 import { freeTools } from "@/lib/tools";
 
@@ -16,10 +17,10 @@ import { freeTools } from "@/lib/tools";
  * (docs/design-system.md §6 "Nav dropdown") — there's no `/tools` index page to
  * link to, only the two tool pages the dropdown lists directly.
  */
-export function mainNav(dict: Dict): TopBarLink[] {
+export function mainNav(dict: Dict, locale: Locale): TopBarLink[] {
   return [
     { href: "/dashboard/creatives", label: dict.nav.creatives },
-    { href: "/tools", label: dict.nav.tools, tools: freeTools(dict) },
+    { href: "/tools", label: dict.nav.tools, tools: freeTools(dict, locale) },
   ];
 }
 
@@ -32,9 +33,9 @@ export function mainNav(dict: Dict): TopBarLink[] {
  * reachable without an account, and hiding the tools from exactly the audience
  * they were built for (ADR-0013) would defeat the point.
  */
-export function publicNav(dict: Dict): TopBarLink[] {
+export function publicNav(dict: Dict, locale: Locale): TopBarLink[] {
   return [
-    { href: "/catalog", label: dict.nav.catalog },
-    { href: "/tools", label: dict.nav.tools, tools: freeTools(dict) },
+    { href: withLocale("/catalog", locale), label: dict.nav.catalog },
+    { href: "/tools", label: dict.nav.tools, tools: freeTools(dict, locale) },
   ];
 }

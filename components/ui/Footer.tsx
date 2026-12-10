@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Dict } from "@/lib/i18n/dictionaries";
+import { withLocale, type Locale } from "@/lib/i18n/locale";
 import { Container } from "@/components/ui/Container";
 
 /**
@@ -8,7 +9,7 @@ import { Container } from "@/components/ui/Container";
  * columns repeated the top bar, and the standards column repeated a band of the
  * landing page. The two tools are named here the way the bar's dropdown names them.
  */
-export function Footer({ dict }: { dict: Dict }) {
+export function Footer({ dict, locale }: { dict: Dict; locale: Locale }) {
   return (
     <footer className="border-t border-hairline bg-ground">
       <Container
@@ -19,11 +20,11 @@ export function Footer({ dict }: { dict: Dict }) {
           {dict.footer.rights}
         </span>
         <nav aria-label={dict.footer.nav} className="flex flex-wrap gap-x-6">
-          <FooterLink href="/catalog">{dict.nav.catalog}</FooterLink>
-          <FooterLink href="/tools/vast-validator">
+          <FooterLink href={withLocale("/catalog", locale)}>{dict.nav.catalog}</FooterLink>
+          <FooterLink href={withLocale("/tools/vast-validator", locale)}>
             {dict.tools.validatorName}
           </FooterLink>
-          <FooterLink href="/tools/vast-generator">
+          <FooterLink href={withLocale("/tools/vast-generator", locale)}>
             {dict.tools.generatorName}
           </FooterLink>
         </nav>

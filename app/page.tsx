@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { getDict } from "@/lib/i18n/server";
+import { withLocale } from "@/lib/i18n/locale";
+import { publicMetadata } from "@/lib/seo";
 import { AppTopBar } from "@/components/AppTopBar";
 import { HeroShowcase, type ShowcaseTemplate } from "@/components/HeroShowcase";
 import { CatalogGrid, type CatalogTemplate } from "@/components/CatalogGrid";
@@ -8,9 +11,15 @@ import { LinkButton } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Section";
 import { Reveal } from "@/components/ui/Reveal";
 import { Footer } from "@/components/ui/Footer";
+import { TelegramLead } from "@/components/TelegramLead";
 import { demoConfig, demoUnitKey, templateSlug } from "@/lib/template-demo";
 import { freeTools } from "@/lib/tools";
 import { vastTagUrl } from "@/lib/site";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, dict } = await getDict();
+  return publicMetadata(locale, "/", dict.meta.title, dict.meta.description);
+}
 
 /** An illustrative id: it points at nothing and shows the shape of a tag. */
 const EXAMPLE_CREATIVE_ID = "8f3a91d4-2b7e-4c05-9a11-6de0f2c48b73";
@@ -19,7 +28,8 @@ const EXAMPLE_CREATIVE_ID = "8f3a91d4-2b7e-4c05-9a11-6de0f2c48b73";
  * The landing page (docs/design-system.md §6, "Landing hero"; ADR-0037).
  *
  * The first screen belongs to the offer and the proof: from `lg` the headline, one
- * line, the call to action and the beta note sit beside the live creative; there
+ * line, the call to action and, for a signed-out visitor, the Telegram request sit
+ * beside the live creative; there
  * is no logo stage in front of them. Below the hero each band says its one thing
  * — the steps, the templates, the standards and the tools, the call to action
  * again — and nothing explains what its heading already says. Section colour is
@@ -37,7 +47,7 @@ export default async function Home({
 }) {
   const sp = await searchParams;
   const supabase = await createServerSupabase();
-  const { dict } = await getDict();
+  const { locale, dict } = await getDict();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -93,7 +103,7 @@ export default async function Home({
 
   // Machine values: identical in both locales (§10).
   const standards = ["VAST 4.2", "SIMID 1.1", "VPAID 2.0", "OMID"];
-  const tools = freeTools(dict);
+  const tools = freeTools(dict, locale);
   const exampleTag = vastTagUrl(EXAMPLE_CREATIVE_ID);
 
   const cta = user
@@ -123,11 +133,7 @@ export default async function Home({
               </div>
               {/* A signed-in viewer has the access state in the account menu; the
                   note is for the visitor who has not signed up yet. */}
-              {!user && (
-                <p className="data-instr mt-5 type-caption text-fg-muted">
-                  {dict.landing.heroNote}
-                </p>
-              )}
+              {!user && <TelegramLead dict={dict} className="mt-5" />}
             </div>
           </Reveal>
 
@@ -186,7 +192,7 @@ export default async function Home({
         <div className="flex items-end justify-between gap-6">
           <h2 className="type-h1">{dict.landing.templatesTitle}</h2>
           <Link
-            href="/catalog"
+            href={withLocale("/catalog", locale)}
             className="type-body w-fit shrink-0 rounded-ctl text-fg-secondary underline underline-offset-4 transition-colors duration-150 hover:text-fg"
           >
             {dict.nav.catalog}
@@ -194,7 +200,7 @@ export default async function Home({
           </Link>
         </div>
         <div className="mt-8">
-          <CatalogGrid templates={gallery} dict={dict} compact />
+          <CatalogGrid templates={gallery} dict={dict} locale={locale} compact />
         </div>
       </Section>
 
@@ -249,7 +255,7 @@ export default async function Home({
         </Reveal>
       </Section>
 
-      <Footer dict={dict} />
+      <Footer dict={dict} locale={locale} />
     </main>
   );
 }

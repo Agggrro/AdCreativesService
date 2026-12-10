@@ -77,13 +77,15 @@ renders through that same layout: see
 
 The UI is bilingual (RU/EN). Copy lives in [`lib/i18n/dictionaries.ts`](../lib/i18n/dictionaries.ts)
 with the English dictionary typed against the Russian one, so a missing translation is a
-build error. Server components read the locale from a cookie
-([`lib/i18n/server.ts`](../lib/i18n/server.ts)), the root layout hands it to client
-components through a context provider, and the top-bar switcher persists the choice with
-a server action ([`app/actions/locale.ts`](../app/actions/locale.ts)). **This is a
-dashboard-layer concern only — no locale logic exists on, or may be added to, the
-ad-serving path,** which has neither a session nor an interface. Visual rules for all of
-it are fixed in [design-system.md](design-system.md).
+build error. Server components read the locale from `?hl=` when it is `ru` or `en`, and
+otherwise from a cookie ([`lib/i18n/server.ts`](../lib/i18n/server.ts),
+[ADR-0040](decisions/0040-indexable-locales-and-the-public-request.md)). Middleware copies
+a valid `hl` onto a request header and writes the cookie; the switcher is a link to that
+parameter, which is how a crawler reaches the Russian pages. The root layout hands the
+locale to client components through a context provider. **This is a dashboard-layer
+concern only — no locale logic exists on, or may be added to, the ad-serving path,** which
+has neither a session nor an interface. Visual rules for all of it are fixed in
+[design-system.md](design-system.md).
 
 ## B. Database
 

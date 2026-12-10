@@ -5,24 +5,21 @@
  *
  * `ru` is the shape of record; `en` is typed against it, so a key added to one
  * locale and forgotten in the other is a compile error.
- */
-export const LOCALES = ["ru", "en"] as const;
-export type Locale = (typeof LOCALES)[number];
-export const DEFAULT_LOCALE: Locale = "en";
-export const LOCALE_COOKIE = "creosmith_locale";
-
-/**
- * The pre-rename cookie name, read as a fallback so the AdInteract → CreoSmith
- * rename does not silently reset every existing visitor to `DEFAULT_LOCALE`
- * ("en"): a Russian user who had chosen RU would otherwise come back to an
- * English UI with nothing to explain it.
  *
- * Read-only and never written — the switcher writes `LOCALE_COOKIE` alone, so a
- * visitor migrates the first time they touch the control. Delete this once the
- * old cookies have aged out (they were written with a 1-year max-age, so any
- * time after August 2027).
+ * The language itself — the allow-list, the cookie name, `hl` — lives in
+ * `locale.ts`, which middleware can import without this file. Re-exported here
+ * so existing imports keep working.
  */
-export const LEGACY_LOCALE_COOKIE = "adinteract_locale";
+import { type Locale } from "./locale";
+
+export {
+  LOCALES,
+  DEFAULT_LOCALE,
+  LOCALE_COOKIE,
+  LEGACY_LOCALE_COOKIE,
+  isLocale,
+} from "./locale";
+export type { Locale } from "./locale";
 
 /** BCP-47 tags for Intl date/number formatting. */
 export const LOCALE_TAG: Record<Locale, string> = {
@@ -70,7 +67,6 @@ const ru = {
     subtitle: "Креатив из шаблона, VAST-тег для любого DSP",
     ctaStart: "Создать аккаунт",
     ctaDashboard: "Перейти в кабинет",
-    heroNote: "Закрытый бета-тест",
     step1Title: "Выберите шаблон",
     step2Title: "Настройте",
     step3Title: "Заберите VAST-тег",
@@ -460,6 +456,11 @@ const ru = {
     configure: "Настроить креатив",
     signInToConfigure: "Создать аккаунт",
     backToCatalog: "Вернуться в каталог",
+    metaTitle: "Каталог шаблонов — интерактивные VAST-креативы",
+    metaDescription:
+      "Интерактивные видеошаблоны без разработки: соберите креатив и заберите VAST-тег для DSP.",
+    templateMetaKind: "интерактивный VAST-шаблон",
+    templateMetaLead: "Интерактивный VAST-шаблон для DSP.",
     funnel: {
       impression: "показ",
       click: "клик",
@@ -836,7 +837,6 @@ const en: Dict = {
     subtitle: "A creative from a template, a VAST tag for any DSP",
     ctaStart: "Create an account",
     ctaDashboard: "Go to dashboard",
-    heroNote: "Closed beta",
     step1Title: "Pick a template",
     step2Title: "Tune it",
     step3Title: "Take the VAST tag",
@@ -1198,6 +1198,11 @@ const en: Dict = {
     configure: "Configure creative",
     signInToConfigure: "Create an account",
     backToCatalog: "Back to the catalog",
+    metaTitle: "Template catalog — interactive VAST creatives",
+    metaDescription:
+      "Interactive video templates without a developer: configure a creative and take a VAST tag for any DSP.",
+    templateMetaKind: "interactive VAST template",
+    templateMetaLead: "An interactive VAST template for any DSP.",
     funnel: {
       impression: "impression",
       click: "click",
@@ -1519,12 +1524,6 @@ const en: Dict = {
 
 export const dictionaries: Record<Locale, Dict> = { ru, en };
 export type { Dict };
-
-export function isLocale(value: unknown): value is Locale {
-  return (
-    typeof value === "string" && (LOCALES as readonly string[]).includes(value)
-  );
-}
 
 /**
  * Heading for a `config_schema` group id (ADR-0011). Group ids come from the

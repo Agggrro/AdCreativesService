@@ -1,5 +1,7 @@
+import type { Metadata } from "next";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { getDict } from "@/lib/i18n/server";
+import { publicMetadata } from "@/lib/seo";
 import { AppTopBar } from "@/components/AppTopBar";
 import { CatalogGrid } from "@/components/CatalogGrid";
 import { Section } from "@/components/ui/Section";
@@ -12,9 +14,14 @@ import { Footer } from "@/components/ui/Footer";
  * and a signed-in buyer is what gives the buyer a way back to the demos after
  * logging in (ADR-0008). `templates_select_published` already grants anon read.
  */
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, dict } = await getDict();
+  return publicMetadata(locale, "/catalog", dict.catalog.metaTitle, dict.catalog.metaDescription);
+}
+
 export default async function CatalogPage() {
   const supabase = await createServerSupabase();
-  const { dict } = await getDict();
+  const { locale, dict } = await getDict();
 
   const { data: templates } = await supabase
     .from("templates")
@@ -30,10 +37,10 @@ export default async function CatalogPage() {
 
       <Section tone="ground" pad="md" width="wide" innerClassName="flex flex-col gap-10">
         <PageHeader title={dict.catalog.title} />
-        <CatalogGrid templates={templates ?? []} dict={dict} />
+        <CatalogGrid templates={templates ?? []} dict={dict} locale={locale} />
       </Section>
 
-      <Footer dict={dict} />
+      <Footer dict={dict} locale={locale} />
     </main>
   );
 }

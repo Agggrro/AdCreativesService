@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Dict } from "@/lib/i18n/dictionaries";
+import { withLocale, type Locale } from "@/lib/i18n/locale";
 import { templateSlug } from "@/lib/template-demo";
 import { Chip } from "@/components/ui/Chip";
 import { TemplatePreview } from "@/components/ui/TemplatePreview";
@@ -29,11 +30,13 @@ export type CatalogTemplate = {
 export function CatalogGrid({
   templates,
   dict,
+  locale,
   limit,
   compact = false,
 }: {
   templates: CatalogTemplate[];
   dict: Dict;
+  locale: Locale;
   limit?: number;
   compact?: boolean;
 }) {
@@ -55,7 +58,7 @@ export function CatalogGrid({
       {shown.map((t) => (
         <Link
           key={t.id}
-          href={`/catalog/${templateSlug(t.type)}`}
+          href={withLocale(`/catalog/${templateSlug(t.type)}`, locale)}
           className="flex flex-col gap-4 rounded-card border border-hairline bg-surface p-5 transition-colors duration-150 hover:bg-surface-2"
         >
           <TemplatePreview type={t.type} />

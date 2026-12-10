@@ -1,36 +1,47 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useTransition } from "react";
-import { LOCALES, type Locale } from "@/lib/i18n/dictionaries";
+import { Suspense } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { LOCALES } from "@/lib/i18n/dictionaries";
+import { hrefWithLocale } from "@/lib/i18n/locale";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { Segmented } from "@/components/ui/Segmented";
-import { setLocale } from "@/app/actions/locale";
 
 /**
  * Segmented RU | EN control. Language codes, never flags — a flag denotes a
- * country, not a language (docs/design-system.md §10). The choice is persisted
- * server-side, so the landing page and the dashboard always agree.
+ * country, not a language (docs/design-system.md §10).
+ *
+ * Each segment is a link to this same address with `?hl=` (ADR-0040), so a
+ * crawler can follow it and the response itself is in that language. Middleware
+ * writes the cookie from `hl`, which is what keeps the next page — one that
+ * does not repeat the parameter — in the language the visitor just chose.
  */
 export function LanguageSwitcher() {
-  const { locale, dict } = useLocale();
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  return (
+    <Suspense fallback={<SwitcherLinks search="" />}>
+      <SwitcherLinksFromUrl />
+    </Suspense>
+  );
+}
 
-  function choose(next: Locale) {
-    if (next === locale || pending) return;
-    startTransition(async () => {
-      await setLocale(next);
-      router.refresh();
-    });
-  }
+function SwitcherLinksFromUrl() {
+  const search = useSearchParams().toString();
+  return <SwitcherLinks search={search} />;
+}
+
+function SwitcherLinks({ search }: { search: string }) {
+  const pathname = usePathname();
+  const { locale, dict } = useLocale();
 
   return (
     <Segmented
       label={dict.nav.language}
       value={locale}
-      onChange={choose}
-      options={LOCALES.map((code) => ({ value: code, label: code }))}
+      options={LOCALES.map((code) => ({
+        value: code,
+        label: code,
+        href: hrefWithLocale(pathname, search, code),
+      }))}
     />
   );
 }

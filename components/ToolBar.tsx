@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { getDict } from "@/lib/i18n/server";
+import { withLocale } from "@/lib/i18n/locale";
 import { isAdminEmail } from "@/lib/admin";
 import { readOwnAccess } from "@/lib/beta-access";
 import { AccountMenu } from "@/components/AccountMenu";
@@ -43,15 +44,15 @@ import { Container } from "@/components/ui/Container";
  */
 export async function ToolBar({ current }: { current: "validator" | "generator" }) {
   const supabase = await createServerSupabase();
-  const { dict } = await getDict();
+  const { locale, dict } = await getDict();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   const access = user ? await readOwnAccess(supabase, user.id) : null;
 
   const tools = [
-    { key: "validator", href: "/tools/vast-validator", label: dict.tools.switchValidator },
-    { key: "generator", href: "/tools/vast-generator", label: dict.tools.switchGenerator },
+    { key: "validator", href: withLocale("/tools/vast-validator", locale), label: dict.tools.switchValidator },
+    { key: "generator", href: withLocale("/tools/vast-generator", locale), label: dict.tools.switchGenerator },
   ] as const;
 
   const row =
@@ -59,7 +60,7 @@ export async function ToolBar({ current }: { current: "validator" | "generator" 
 
   const content = (
     <>
-      <BrandLockup dict={dict} href="/" className="col-start-1 row-start-1" />
+      <BrandLockup dict={dict} href={withLocale("/", locale)} className="col-start-1 row-start-1" />
 
       <nav
         aria-label={dict.tools.switchLabel}

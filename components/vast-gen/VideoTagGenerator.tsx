@@ -141,6 +141,7 @@ export function VideoTagGenerator({
   bar,
   heading,
   notice,
+  lead,
 }: {
   mode: "create" | "edit";
   signedIn: boolean;
@@ -160,6 +161,12 @@ export function VideoTagGenerator({
   heading?: string;
   /** A notice for the top of the stage — what a stored config lost on the way in (the edit page). */
   notice?: React.ReactNode;
+  /**
+   * Under the stage, on the public generator only (ADR-0040): the request for
+   * access. The edit screen does not pass it — that page is not how someone
+   * arrives from search.
+   */
+  lead?: React.ReactNode;
 }) {
   const { dict, locale } = useLocale();
   const t = dict.vastGen;
@@ -955,6 +962,7 @@ export function VideoTagGenerator({
             )}
 
             {report && runIsCurrent && <Recommendations findings={report.findings} />}
+            {lead}
           </div>
         </section>
 

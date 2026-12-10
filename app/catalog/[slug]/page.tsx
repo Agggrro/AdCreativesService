@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { getDict } from "@/lib/i18n/server";
-import { demoConfig, demoUnitKey, slugToType } from "@/lib/template-demo";
+import { withLocale } from "@/lib/i18n/locale";
+import { publicMetadata } from "@/lib/seo";
+import { demoConfig, demoUnitKey, slugToType, templateSlug } from "@/lib/template-demo";
 import { AppTopBar } from "@/components/AppTopBar";
 import { Section } from "@/components/ui/Section";
 import { Footer } from "@/components/ui/Footer";
@@ -11,6 +14,37 @@ import { LinkButton } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Field";
 import { Chip } from "@/components/ui/Chip";
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const { locale, dict } = await getDict();
+  const supabase = await createServerSupabase();
+  const { data: template } = await supabase
+    .from("templates")
+    .select("name, type, supported_standards")
+    .eq("type", slugToType(slug))
+    .eq("is_published", true)
+    .eq("in_catalog", true)
+    .maybeSingle();
+
+  if (!template) return {};
+
+  const standards = template.supported_standards.join(", ");
+  const description = standards
+    ? `${template.name}. ${dict.catalog.templateMetaLead} ${standards}.`
+    : `${template.name}. ${dict.catalog.templateMetaLead}`;
+
+  return publicMetadata(
+    locale,
+    `/catalog/${templateSlug(template.type)}`,
+    `${template.name} — ${dict.catalog.templateMetaKind}`,
+    description,
+  );
+}
+
 export default async function TemplatePage({
   params,
 }: {
@@ -18,7 +52,7 @@ export default async function TemplatePage({
 }) {
   const { slug } = await params;
   const supabase = await createServerSupabase();
-  const { dict } = await getDict();
+  const { locale, dict } = await getDict();
 
   const [{ data: template }, { data: auth }] = await Promise.all([
     supabase
@@ -52,7 +86,7 @@ export default async function TemplatePage({
         innerClassName="flex flex-col gap-6"
       >
         <Link
-          href="/catalog"
+          href={withLocale("/catalog", locale)}
           className="type-small w-fit rounded-ctl text-fg-muted underline underline-offset-4 transition-colors duration-150 hover:text-fg"
         >
           {dict.catalog.backToCatalog}
@@ -116,7 +150,7 @@ export default async function TemplatePage({
         )}
       </Section>
 
-      <Footer dict={dict} />
+      <Footer dict={dict} locale={locale} />
     </main>
   );
 }
