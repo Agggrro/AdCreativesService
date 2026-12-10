@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getDict } from "@/lib/i18n/server";
+import { withLocale } from "@/lib/i18n/locale";
 import { publicMetadata } from "@/lib/seo";
 import { ToolBar } from "@/components/ToolBar";
 import { Section } from "@/components/ui/Section";
@@ -57,6 +59,14 @@ export default async function VastValidatorPage({
         <PageHeader title={t.title} />
         <VastValidator initialTag={initialTag} />
         <TelegramLead dict={dict} />
+        <p>
+          <Link
+            href={withLocale("/reference", locale)}
+            className="type-small w-fit rounded-ctl text-fg-secondary underline underline-offset-4 transition-colors duration-150 hover:text-fg"
+          >
+            {dict.reference.nav}
+          </Link>
+        </p>
       </Section>
     </main>
   );

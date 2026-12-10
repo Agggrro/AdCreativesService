@@ -24,6 +24,7 @@
     "test:postback": "node --import ./scripts/register-app-imports.mjs --test lib/postback.test.ts",
     "test:click": "node --import ./scripts/register-app-imports.mjs --test lib/click-destination.test.ts",
     "test:auth": "node --import ./scripts/register-app-imports.mjs --test lib/safe-next.test.ts lib/auth-errors.test.ts",
+    "test:seo": "node --import ./scripts/register-app-imports.mjs --test lib/seo.test.ts lib/reference/articles.test.ts",
     "test:media": "node --import ./scripts/register-app-imports.mjs --test lib/creative-media.test.ts lib/r2.test.ts",
     "test:vast": "node --import ./scripts/register-app-imports.mjs --test lib/vast/golden.test.ts lib/vast-gen/validate.test.ts lib/vast-gen/build.test.ts",
     "test:snapshots": "node --import ./scripts/register-app-imports.mjs --test lib/serving/store-kv.test.ts",

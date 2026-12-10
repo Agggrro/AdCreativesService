@@ -4,10 +4,10 @@ import { withLocale, type Locale } from "@/lib/i18n/locale";
 import { Container } from "@/components/ui/Container";
 
 /**
- * The site footer: a copyright and three links (ADR-0037). It had a lockup, a
- * tagline and three link columns; the tagline repeated the first screen, the
- * columns repeated the top bar, and the standards column repeated a band of the
- * landing page. The two tools are named here the way the bar's dropdown names them.
+ * The site footer: a copyright and the public pages (ADR-0037, ADR-0041).
+ * The two tools are named here the way the bar's dropdown names them. The
+ * reference is the fourth link: it is a public page, and the bar does not
+ * carry it.
  */
 export function Footer({ dict, locale }: { dict: Dict; locale: Locale }) {
   return (
@@ -27,6 +27,7 @@ export function Footer({ dict, locale }: { dict: Dict; locale: Locale }) {
           <FooterLink href={withLocale("/tools/vast-generator", locale)}>
             {dict.tools.generatorName}
           </FooterLink>
+          <FooterLink href={withLocale("/reference", locale)}>{dict.reference.nav}</FooterLink>
         </nav>
       </Container>
     </footer>

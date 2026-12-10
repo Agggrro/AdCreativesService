@@ -137,6 +137,10 @@ If code and docs disagree, that is a defect to fix, not a discrepancy to ignore.
   (`lib/auth-errors.ts`) → `npm run test:auth`. It is the open-redirect guard
   ([ADR-0036](docs/decisions/0036-public-tool-that-saves.md)), and it pins that the pages
   echo no query text.
+- After changing a public page's address, its snippet, the sitemap, or the VAST
+  reference (`lib/seo.ts`, `app/sitemap.ts`, `lib/reference/`) → `npm run test:seo`.
+  It pins the canonical pair, the fixed `lastmod`, and that a reference page cites
+  a rule the validator runs. See [ADR-0041](docs/decisions/0041-vast-reference-and-search-snippets.md).
 - After changing the ad path's handlers (`lib/serving/http/`) or the ad Worker
   (`workers/ads`) → `npm run test:vast`, `npm run test:ads` (the Worker's cache, last-good
   copy, forwards and headers, against fakes), `npm run test:cors`, and a dry-run bundle

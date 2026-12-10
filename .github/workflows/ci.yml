@@ -62,6 +62,7 @@ jobs:
       - run: npm run test:postback
       - run: npm run test:click
       - run: npm run test:auth
+      - run: npm run test:seo
       # The only check of the orders below InLine (ADR-0035): every golden —
       # video, SIMID, VPAID — against IAB's XSDs, fetched at a pinned commit, so
       # a golden rewritten with UPDATE_GOLDEN=1 cannot pass here without also

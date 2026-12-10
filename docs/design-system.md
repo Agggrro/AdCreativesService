@@ -738,7 +738,9 @@ the first screen belongs to the offer and the proof
 - **Below the hero the page says each thing once:** four step titles and an example tag; the
   template grid in its teaser form (preview and name — no description, no standards chip; the
   catalog is where templates are compared); the four standards by name beside the two free
-  tools by name; one closing CTA; a footer of a copyright and three links. The page spends the
+  tools by name; one closing CTA; a footer of a copyright and the public pages — catalog,
+  the two tools, and the VAST reference
+  ([ADR-0041](decisions/0041-vast-reference-and-search-snippets.md)). The page spends the
   accent twice in its content, on the two CTAs, plus the bar's sign-up action, which §3
   exempts.
 
@@ -756,8 +758,9 @@ highest on a marketing-adjacent surface.
 - **Accent budget is one**, spent on the single primary that starts a run. A tool page is a
   workbench: everything else on it is secondary or a link. The validator, and the generator's
   stage, end with one text link — the same Telegram request as the landing
-  ([ADR-0040](decisions/0040-indexable-locales-and-the-public-request.md)). It is not a button
-  and it spends no accent. The generator's edit screen does not carry it.
+  ([ADR-0040](decisions/0040-indexable-locales-and-the-public-request.md)). The validator
+  adds one more text link, to the VAST reference. Neither is a button and neither
+  spends accent. The generator's edit screen carries neither.
 - **One click starts a run.** The page has a single verb. Analysis and playback are two
   mechanisms, not two steps the visitor performs.
 - **The bar is the tools' own** (`ToolBar`; [ADR-0038](decisions/0038-creative-workspace.md)): 48px,
@@ -852,6 +855,18 @@ what sits in it, because its job is to make something rather than to judge it.
 - **A verdict belongs to the document it ran on.** Once the form changes the document,
   the well returns to its idle screen, saying the tag changed since the check, and the
   verdict and recommendations leave with it.
+
+### VAST reference
+
+`/reference` and `/reference/[slug]` are public pages a search for a broken tag can
+land on ([ADR-0041](decisions/0041-vast-reference-and-search-snippets.md)). The index
+is a table with no state rail: a topic is not serving, lapsing, or failing. Index rows
+are `type-small`, the 44px table row. An article
+is prose in the `prose` measure, `type-body` for paragraphs and `type-h3` for the
+sections inside it. A sample element is `type-data` in a scrolling box. The page
+spends no accent: the way onward is two text links, the validator and the Telegram
+request. The bar stays the product bar. The footer carries the section; the top bar
+does not grow an item for it.
 
 ### Workspace
 

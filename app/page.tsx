@@ -3,7 +3,7 @@ import Link from "next/link";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { getDict } from "@/lib/i18n/server";
 import { withLocale } from "@/lib/i18n/locale";
-import { publicMetadata } from "@/lib/seo";
+import { organizationLd, publicMetadata } from "@/lib/seo";
 import { AppTopBar } from "@/components/AppTopBar";
 import { HeroShowcase, type ShowcaseTemplate } from "@/components/HeroShowcase";
 import { CatalogGrid, type CatalogTemplate } from "@/components/CatalogGrid";
@@ -11,6 +11,7 @@ import { LinkButton } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Section";
 import { Reveal } from "@/components/ui/Reveal";
 import { Footer } from "@/components/ui/Footer";
+import { JsonLd } from "@/components/JsonLd";
 import { TelegramLead } from "@/components/TelegramLead";
 import { demoConfig, demoUnitKey, templateSlug } from "@/lib/template-demo";
 import { freeTools } from "@/lib/tools";
@@ -112,6 +113,7 @@ export default async function Home({
 
   return (
     <main className="flex flex-1 flex-col">
+      <JsonLd data={organizationLd({ description: dict.meta.description })} />
       <AppTopBar />
 
       {/* ---- Hero. `surface` so the well, which keeps the ground tone, has

@@ -3,6 +3,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { getDict } from "@/lib/i18n/server";
 import { publicMetadata } from "@/lib/seo";
 import { AppTopBar } from "@/components/AppTopBar";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { CatalogGrid } from "@/components/CatalogGrid";
 import { Section } from "@/components/ui/Section";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -36,6 +37,14 @@ export default async function CatalogPage() {
       <AppTopBar />
 
       <Section tone="ground" pad="md" width="wide" innerClassName="flex flex-col gap-10">
+        <Breadcrumb
+          locale={locale}
+          label={dict.nav.trail}
+          items={[
+            { name: dict.nav.home, path: "/" },
+            { name: dict.nav.catalog, path: "/catalog" },
+          ]}
+        />
         <PageHeader title={dict.catalog.title} />
         <CatalogGrid templates={templates ?? []} dict={dict} locale={locale} />
       </Section>
