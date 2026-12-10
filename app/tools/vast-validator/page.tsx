@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { getDict } from "@/lib/i18n/server";
+import { publicMetadata } from "@/lib/seo";
 import { ToolBar } from "@/components/ToolBar";
 import { Section } from "@/components/ui/Section";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { VastValidator } from "@/components/tools/VastValidator";
+import { TelegramLead } from "@/components/TelegramLead";
+import { SoftwareAppJsonLd } from "@/components/SoftwareAppJsonLd";
 
 /**
  * A tab title and a SERP description are user-visible strings (§10). This page
@@ -11,11 +14,13 @@ import { VastValidator } from "@/components/tools/VastValidator";
  * visitor got `lang="ru"` with an English title.
  */
 export async function generateMetadata(): Promise<Metadata> {
-  const { dict } = await getDict();
-  return {
-    title: dict.tools.validatorMetaTitle,
-    description: dict.tools.validatorMetaDescription,
-  };
+  const { locale, dict } = await getDict();
+  return publicMetadata(
+    locale,
+    "/tools/vast-validator",
+    dict.tools.validatorMetaTitle,
+    dict.tools.validatorMetaDescription,
+  );
 }
 
 /**
@@ -29,7 +34,7 @@ export default async function VastValidatorPage({
 }: {
   searchParams: Promise<{ tag?: string | string[] }>;
 }) {
-  const { dict } = await getDict();
+  const { locale, dict } = await getDict();
   const t = dict.tools.validator;
 
   // `?tag=` makes a URL-mode run shareable and repeatable without storing
@@ -40,11 +45,18 @@ export default async function VastValidatorPage({
 
   return (
     <main className="flex flex-1 flex-col">
+      <SoftwareAppJsonLd
+        locale={locale}
+        path="/tools/vast-validator"
+        name={dict.tools.validatorName}
+        description={dict.tools.validatorMetaDescription}
+      />
       <ToolBar current="validator" />
 
       <Section tone="surface" pad="md" width="wide" innerClassName="flex flex-col gap-8">
         <PageHeader title={t.title} />
         <VastValidator initialTag={initialTag} />
+        <TelegramLead dict={dict} />
       </Section>
     </main>
   );

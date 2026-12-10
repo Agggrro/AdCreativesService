@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { chipType } from "@/components/ui/Chip";
 
 /**
@@ -38,12 +39,19 @@ export interface SegmentedOption<T extends string> {
   value: T;
   label: string;
   disabled?: boolean;
+  /**
+   * When set, the segment is a link rather than a button — the language
+   * switcher, whose choice is a URL a crawler has to be able to follow
+   * (ADR-0040). Other callers stay buttons.
+   */
+  href?: string;
 }
 
 interface SegmentedProps<T extends string> {
   options: ReadonlyArray<SegmentedOption<T>>;
   value: T;
-  onChange: (value: T) => void;
+  /** Required for a button strip. A strip of links navigates instead. */
+  onChange?: (value: T) => void;
   /** Accessible name for the group — required, since the strip has no visible label. */
   label: string;
   /** Stretch segments to fill the available width. */
@@ -93,28 +101,41 @@ export function Segmented<T extends string>({
     >
       {options.map((option) => {
         const current = option.value === value;
+        const className = `${chipType} ${segment} px-2.5 py-1.5 no-underline transition-colors duration-150 ${
+          fill ? "flex-1" : ""
+        } ${
+          // `current` is checked before `disabled`, not after. A disabled
+          // strip still has a current segment, and dropping `bg-surface-2` from
+          // it leaves the choice shown in neither colour nor form while
+          // `aria-pressed` below still says which one it is — visual and
+          // accessible state disagreeing about the same fact (§11, "state
+          // encoded in form as well as colour").
+          current
+            ? `bg-surface-2 text-fg${option.disabled ? " cursor-not-allowed" : ""}`
+            : option.disabled
+              ? "cursor-not-allowed text-fg-muted"
+              : "text-fg-secondary hover:bg-surface-2"
+        }`;
+        if (option.href && !option.disabled) {
+          return (
+            <Link
+              key={option.value}
+              href={option.href}
+              aria-current={current ? "page" : undefined}
+              className={className}
+            >
+              {option.label}
+            </Link>
+          );
+        }
         return (
           <button
             key={option.value}
             type="button"
-            onClick={() => onChange(option.value)}
+            onClick={() => onChange?.(option.value)}
             aria-pressed={current}
             disabled={option.disabled}
-            className={`${chipType} ${segment} px-2.5 py-1.5 transition-colors duration-150 ${
-              fill ? "flex-1" : ""
-            } ${
-              // `current` is checked before `disabled`, not after. A disabled
-              // strip still has a current segment, and dropping `bg-surface-2` from
-              // it leaves the choice shown in neither colour nor form while
-              // `aria-pressed` below still says which one it is — visual and
-              // accessible state disagreeing about the same fact (§11, "state
-              // encoded in form as well as colour").
-              current
-                ? `bg-surface-2 text-fg${option.disabled ? " cursor-not-allowed" : ""}`
-                : option.disabled
-                  ? "cursor-not-allowed text-fg-muted"
-                  : "text-fg-secondary hover:bg-surface-2"
-            }`}
+            className={className}
           >
             {option.label}
           </button>

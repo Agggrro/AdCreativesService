@@ -1,13 +1,21 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 import { getCdnHost } from "@/lib/site";
+import {
+  LOCALE_COOKIE,
+  LOCALE_HEADER,
+  LOCALE_MAX_AGE,
+  LOCALE_QUERY,
+  localeFromQuery,
+} from "@/lib/i18n/locale";
 
 export async function middleware(request: NextRequest) {
   // Nothing may set a cookie on the ad domain (ADR-0018). It loads inside other
   // people's players on other people's pages, so any cookie there is a
   // third-party cookie that browsers are busy killing anyway — and this is the
-  // one function in the app that writes them (lib/supabase/middleware.ts calls
-  // auth.getUser(), which rotates the session cookie onto the response).
+  // one function in the app that writes them: the session cookie
+  // (lib/supabase/middleware.ts rotates it) and, off this host, the language
+  // cookie below.
   //
   // The hot ad paths never reach here at all: `v`, `t` and `c` are excluded by
   // the matcher below, because middleware runs *before* the rewrites and so sees
@@ -16,10 +24,32 @@ export async function middleware(request: NextRequest) {
   // "no cookies" a property of the code rather than of the routing table.
   const cdnHost = getCdnHost();
   if (cdnHost && request.headers.get("host") === cdnHost) {
-    return NextResponse.next();
+    // No cookie, and no language header either: a caller must not pick the copy
+    // on this host by sending one (ADR-0018, ADR-0040).
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.delete(LOCALE_HEADER);
+    return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
-  return await updateSession(request);
+  // `hl` picks the language of this response, and only `ru` or `en` (ADR-0040).
+  // The header is set here and stripped otherwise, so a request cannot choose the
+  // language by sending `x-creosmith-locale` itself. The cookie is what the next
+  // page, which may not repeat `hl`, renders from. Neither is written on the ad
+  // domain: that return is above, and this function is the only one that would.
+  const requestHeaders = new Headers(request.headers);
+  const hl = localeFromQuery(request.nextUrl.searchParams.get(LOCALE_QUERY));
+  if (hl) requestHeaders.set(LOCALE_HEADER, hl);
+  else requestHeaders.delete(LOCALE_HEADER);
+
+  const response = await updateSession(request, requestHeaders);
+  if (hl) {
+    response.cookies.set(LOCALE_COOKIE, hl, {
+      path: "/",
+      maxAge: LOCALE_MAX_AGE,
+      sameSite: "lax",
+    });
+  }
+  return response;
 }
 
 export const config = {

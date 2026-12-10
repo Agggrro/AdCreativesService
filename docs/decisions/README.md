@@ -27,7 +27,7 @@ We don't delete ADRs; we supersede them with a newer one.
 | [0010](0010-advertiser-media-uploads.md) | Advertiser media uploads via a public Storage bucket | Accepted (storage location and replace-delete amended by 0028) |
 | [0011](0011-conditional-grouped-config-schemas.md) | Conditional, grouped config schemas — and per-path click-through | Accepted |
 | [0012](0012-viewability-measurement.md) | Viewability measurement — OMID pass-through for SIMID, a custom module for VPAID | Accepted |
-| [0013](0013-public-free-tools-section.md) | A public free-tools section, and a nav for signed-out visitors | Accepted (the generator reads a session and saves, 0036) |
+| [0013](0013-public-free-tools-section.md) | A public free-tools section, and a nav for signed-out visitors | Accepted (the generator reads a session and saves, 0036; indexable locales and the public request, 0040) |
 | [0014](0014-vast-inspection-engine.md) | The VAST inspection engine — prose-derived rules, and dry-run by substitution | Accepted |
 | [0015](0015-serving-snapshots-on-cdn.md) | Serving snapshots on the CDN, not a live database read | Accepted (store amended by 0029) |
 | [0016](0016-three-events-hourly-counters.md) | Three ingested events, counted into hourly buckets | Accepted (start, quartiles and complete counted for VAST video creatives, 0035) |
@@ -48,12 +48,13 @@ We don't delete ADRs; we supersede them with a newer one.
 | [0031](0031-step-builder-and-forwarded-picks.md) | Step Builder: the first steps of a landing's flow, and picks that travel with the click | Accepted |
 | [0032](0032-engagement-extends-the-ad.md) | An ad the viewer is engaging with runs longer, up to 30 seconds more | Accepted |
 | [0033](0033-vast-error-statistics.md) | VAST errors, counted per code | Accepted |
-| [0034](0034-closed-beta-manual-entitlement.md) | Closed beta: entitlement granted by hand, Stripe disconnected | Accepted |
+| [0034](0034-closed-beta-manual-entitlement.md) | Closed beta: entitlement granted by hand, Stripe disconnected | Accepted (where a signed-out visitor asks, 0040) |
 | [0035](0035-vast-video-creatives.md) | VAST video creatives: a system template, a version-aware builder, and quartiles counted | Accepted |
 | [0036](0036-public-tool-that-saves.md) | A public tool that saves: sign in at the end, the draft kept in the browser | Accepted |
-| [0037](0037-reduced-navigation-and-copy.md) | Reduced navigation, one account menu, a leaner landing and text that earns its place | Accepted |
+| [0037](0037-reduced-navigation-and-copy.md) | Reduced navigation, one account menu, a leaner landing and text that earns its place | Accepted (the landing's closed-beta note, 0040) |
 | [0038](0038-creative-workspace.md) | A creative as a workspace: Settings and Stats, an inspector, a template sheet | Accepted |
 | [0039](0039-html5-banner-template.md) | HTML5 Banner: an advertiser's own banner in a sandboxed frame inside the slot | Accepted |
+| [0040](0040-indexable-locales-and-the-public-request.md) | Indexable locales, and a public request for access | Accepted |
 
 ## Template
 

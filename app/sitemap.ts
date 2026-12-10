@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
-import { getSiteUrl } from "@/lib/site";
+import { absolutePublicUrl } from "@/lib/seo";
 import { templateSlug } from "@/lib/template-demo";
 import type { Database } from "@/types/database.types";
 
@@ -41,26 +41,37 @@ export const dynamic = "force-dynamic";
  * unique index on `type`. This reuses `templateSlug`, the same helper the
  * catalog grid builds its hrefs with, so the sitemap cannot drift into
  * advertising URLs that do not resolve.
+ *
+ * Each of those pages is listed twice (ADR-0040): the English address, which has
+ * no `hl`, and the Russian one at `?hl=ru`. `?hl=en` is not a third URL — it is
+ * the English page, and its canonical says so.
  */
+function listed(
+  path: string,
+  now: Date,
+  changeFrequency: "weekly" | "monthly",
+  priority: number,
+  lastModified?: Date,
+): MetadataRoute.Sitemap {
+  const entry = {
+    lastModified: lastModified ?? now,
+    changeFrequency,
+    priority,
+  };
+  return [
+    { url: absolutePublicUrl(path, "en"), ...entry },
+    { url: absolutePublicUrl(path, "ru"), ...entry },
+  ];
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = getSiteUrl();
   const now = new Date();
 
   const staticPages: MetadataRoute.Sitemap = [
-    { url: base, lastModified: now, changeFrequency: "weekly", priority: 1 },
-    { url: `${base}/catalog`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
-    {
-      url: `${base}/tools/vast-validator`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${base}/tools/vast-generator`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
+    ...listed("/", now, "weekly", 1),
+    ...listed("/catalog", now, "weekly", 0.8),
+    ...listed("/tools/vast-validator", now, "monthly", 0.9),
+    ...listed("/tools/vast-generator", now, "monthly", 0.9),
   ];
 
   try {
@@ -82,12 +93,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...staticPages,
       ...(templates ?? [])
         .filter((template) => Boolean(template?.type))
-        .map((template) => ({
-          url: `${base}/catalog/${templateSlug(template.type)}`,
-          lastModified: template.updated_at ? new Date(template.updated_at) : now,
-          changeFrequency: "monthly" as const,
-          priority: 0.7,
-        })),
+        .flatMap((template) =>
+          listed(
+            `/catalog/${templateSlug(template.type)}`,
+            now,
+            "monthly",
+            0.7,
+            template.updated_at ? new Date(template.updated_at) : undefined,
+          ),
+        ),
     ];
   } catch {
     return staticPages;

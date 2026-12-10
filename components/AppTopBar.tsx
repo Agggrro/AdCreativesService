@@ -1,5 +1,6 @@
 import { createServerSupabase } from "@/lib/supabase/server";
 import { getDict } from "@/lib/i18n/server";
+import { withLocale } from "@/lib/i18n/locale";
 import { mainNav, publicNav } from "@/lib/nav";
 import { isAdminEmail } from "@/lib/admin";
 import { readOwnAccess } from "@/lib/beta-access";
@@ -26,7 +27,7 @@ import { LinkButton } from "@/components/ui/Button";
  */
 export async function AppTopBar() {
   const supabase = await createServerSupabase();
-  const { dict } = await getDict();
+  const { locale, dict } = await getDict();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -50,8 +51,8 @@ export async function AppTopBar() {
   return (
     <TopBar
       dict={dict}
-      brandHref="/"
-      nav={user ? mainNav(dict) : publicNav(dict)}
+      brandHref={withLocale("/", locale)}
+      nav={user ? mainNav(dict, locale) : publicNav(dict, locale)}
       // A signed-in viewer's language control is a row of the account menu.
       language={!user}
       right={

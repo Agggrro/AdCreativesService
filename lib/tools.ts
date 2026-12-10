@@ -1,4 +1,5 @@
 import type { Dict } from "@/lib/i18n/dictionaries";
+import { withLocale, type Locale } from "@/lib/i18n/locale";
 
 export type ToolListing = {
   href: string;
@@ -13,10 +14,10 @@ export type ToolListing = {
  * A tool is its name and nothing else (ADR-0037): both are available, so a state
  * word said nothing, and the name needs no sentence under it.
  */
-export function freeTools(dict: Dict): ToolListing[] {
+export function freeTools(dict: Dict, locale: Locale): ToolListing[] {
   const t = dict.tools;
   return [
-    { href: "/tools/vast-validator", name: t.validatorName },
-    { href: "/tools/vast-generator", name: t.generatorName },
+    { href: withLocale("/tools/vast-validator", locale), name: t.validatorName },
+    { href: withLocale("/tools/vast-generator", locale), name: t.generatorName },
   ];
 }
