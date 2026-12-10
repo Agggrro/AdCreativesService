@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { getDict } from "@/lib/i18n/server";
-import { withLocale } from "@/lib/i18n/locale";
 import { publicMetadata } from "@/lib/seo";
 import { demoConfig, demoUnitKey, slugToType, templateSlug } from "@/lib/template-demo";
 import { AppTopBar } from "@/components/AppTopBar";
+import { Breadcrumb } from "@/components/Breadcrumb";
 import { Section } from "@/components/ui/Section";
 import { Footer } from "@/components/ui/Footer";
 import { VpaidPreview } from "@/components/VpaidPreview";
@@ -85,12 +84,15 @@ export default async function TemplatePage({
         width="wide"
         innerClassName="flex flex-col gap-6"
       >
-        <Link
-          href={withLocale("/catalog", locale)}
-          className="type-small w-fit rounded-ctl text-fg-muted underline underline-offset-4 transition-colors duration-150 hover:text-fg"
-        >
-          {dict.catalog.backToCatalog}
-        </Link>
+        <Breadcrumb
+          locale={locale}
+          label={dict.nav.trail}
+          items={[
+            { name: dict.nav.home, path: "/" },
+            { name: dict.nav.catalog, path: "/catalog" },
+            { name: template.name, path: `/catalog/${templateSlug(template.type)}` },
+          ]}
+        />
 
         <div className="flex flex-col gap-4">
           <h1 className="type-h1 max-w-[22ch]">{template.name}</h1>

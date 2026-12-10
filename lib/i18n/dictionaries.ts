@@ -53,6 +53,8 @@ const ru = {
     accounts: "Аккаунты",
     account: "Аккаунт",
     tools: "Инструменты",
+    home: "Главная",
+    trail: "Путь по сайту",
     language: "Язык интерфейса",
     languageShort: "Язык",
     menu: "Меню",
@@ -107,6 +109,19 @@ const ru = {
   footer: {
     nav: "Ссылки внизу страницы",
     rights: "© 2026 CreoSmith",
+  },
+  reference: {
+    nav: "Справочник",
+    title: "Справочник VAST",
+    metaTitle: "Справочник VAST — версии, VPAID, SIMID и ошибки тега",
+    metaDescription:
+      "Чем версии VAST отличаются, когда нужен VPAID, а когда SIMID, и что делать, если плеер отклоняет тег.",
+    topic: "Тема",
+    section: "Раздел",
+    guide: "Разбор",
+    error: "Ошибка",
+    check: "Проверить тег в валидаторе",
+    rule: "Правило",
   },
   auth: {
     signInTitle: "Вход в CreoSmith",
@@ -823,6 +838,8 @@ const en: Dict = {
     accounts: "Accounts",
     account: "Account",
     tools: "Tools",
+    home: "Home",
+    trail: "Site trail",
     language: "Interface language",
     languageShort: "Language",
     menu: "Menu",
@@ -877,6 +894,19 @@ const en: Dict = {
   footer: {
     nav: "Footer links",
     rights: "© 2026 CreoSmith",
+  },
+  reference: {
+    nav: "Reference",
+    title: "VAST reference",
+    metaTitle: "VAST reference — versions, VPAID, SIMID and tag errors",
+    metaDescription:
+      "How VAST versions differ, when a tag wants VPAID or SIMID, and what to do when a player rejects it.",
+    topic: "Topic",
+    section: "Section",
+    guide: "Guide",
+    error: "Error",
+    check: "Check the tag in the validator",
+    rule: "Rule",
   },
   auth: {
     signInTitle: "Sign in to CreoSmith",

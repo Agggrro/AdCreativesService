@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
-import { absolutePublicUrl } from "@/lib/seo";
+import { referencePaths } from "@/lib/reference/articles";
+import { sitemapLanguagePair, STATIC_PUBLIC_UPDATED } from "@/lib/seo";
 import { templateSlug } from "@/lib/template-demo";
 import type { Database } from "@/types/database.types";
 
@@ -44,34 +45,47 @@ export const dynamic = "force-dynamic";
  *
  * Each of those pages is listed twice (ADR-0040): the English address, which has
  * no `hl`, and the Russian one at `?hl=ru`. `?hl=en` is not a third URL — it is
- * the English page, and its canonical says so.
+ * the English page, and its canonical says so. Each row also names the other
+ * language, so the pair is visible before the HTML is fetched (ADR-0041).
+ *
+ * `lastmod` is the day the page's words last changed, or the template row's
+ * `updated_at`. It is not the time this response was built: a date that moves
+ * on every fetch stops being a date.
  */
-function listed(
-  path: string,
-  now: Date,
-  changeFrequency: "weekly" | "monthly",
-  priority: number,
-  lastModified?: Date,
-): MetadataRoute.Sitemap {
-  const entry = {
-    lastModified: lastModified ?? now,
-    changeFrequency,
-    priority,
-  };
-  return [
-    { url: absolutePublicUrl(path, "en"), ...entry },
-    { url: absolutePublicUrl(path, "ru"), ...entry },
-  ];
-}
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
-
   const staticPages: MetadataRoute.Sitemap = [
-    ...listed("/", now, "weekly", 1),
-    ...listed("/catalog", now, "weekly", 0.8),
-    ...listed("/tools/vast-validator", now, "monthly", 0.9),
-    ...listed("/tools/vast-generator", now, "monthly", 0.9),
+    ...sitemapLanguagePair({
+      path: "/",
+      lastModified: STATIC_PUBLIC_UPDATED,
+      changeFrequency: "weekly",
+      priority: 1,
+    }),
+    ...sitemapLanguagePair({
+      path: "/catalog",
+      lastModified: STATIC_PUBLIC_UPDATED,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    }),
+    ...sitemapLanguagePair({
+      path: "/tools/vast-validator",
+      lastModified: STATIC_PUBLIC_UPDATED,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    }),
+    ...sitemapLanguagePair({
+      path: "/tools/vast-generator",
+      lastModified: STATIC_PUBLIC_UPDATED,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    }),
+    ...referencePaths().flatMap((page) =>
+      sitemapLanguagePair({
+        path: page.path,
+        lastModified: page.updated,
+        changeFrequency: "monthly",
+        priority: page.path === "/reference" ? 0.6 : 0.5,
+      }),
+    ),
   ];
 
   try {
@@ -94,13 +108,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...(templates ?? [])
         .filter((template) => Boolean(template?.type))
         .flatMap((template) =>
-          listed(
-            `/catalog/${templateSlug(template.type)}`,
-            now,
-            "monthly",
-            0.7,
-            template.updated_at ? new Date(template.updated_at) : undefined,
-          ),
+          sitemapLanguagePair({
+            path: `/catalog/${templateSlug(template.type)}`,
+            lastModified: template.updated_at
+              ? template.updated_at.slice(0, 10)
+              : STATIC_PUBLIC_UPDATED,
+            changeFrequency: "monthly",
+            priority: 0.7,
+          }),
         ),
     ];
   } catch {

@@ -43,7 +43,8 @@ Surfaces, after [ADR-0008](decisions/0008-catalog-first-information-architecture
 
 | Route | Access | What it does |
 | --- | --- | --- |
-| `/` | public | Landing. The first screen is the headline, one call to action and one live demo well with a template switcher; below it four steps, the template grid (previews and names), the standards and the free tools by name, one closing call to action, a footer. Exactly one VPAID unit is mounted at a time — the grid below it is static previews ([design-system.md](design-system.md) §6, [ADR-0037](decisions/0037-reduced-navigation-and-copy.md)) |
+| `/` | public | Landing. The first screen is the headline, one call to action and one live demo well with a template switcher; below it four steps, the template grid (previews and names), the standards and the free tools by name, one closing call to action, a footer. Exactly one VPAID unit is mounted at a time — the grid below it is static previews ([design-system.md](design-system.md) §6, [ADR-0037](decisions/0037-reduced-navigation-and-copy.md)). The page carries an `Organization` description and no rating ([ADR-0041](decisions/0041-vast-reference-and-search-snippets.md)) |
+| `/reference`, `/reference/[slug]` | public | The VAST reference: versions, VPAID against SIMID, and the errors a player rejects a tag for. Copy is a bilingual dataset in `lib/reference/`, chrome is the dictionary. Each article links to the validator and to the Telegram request. No session, no database read ([ADR-0041](decisions/0041-vast-reference-and-search-snippets.md)) |
 | `/catalog`, `/catalog/[slug]` | public | Template catalog and a detail page with one live in-browser demo. Replaces the old `/preview` fixtures; `/preview` is a permanent redirect |
 | `/login`, `/signup`, `/auth/*` | public | Email/password auth; [`middleware.ts`](../middleware.ts) refreshes the session |
 | `/dashboard` | session | Redirect only — to `/dashboard/creatives`, or `/catalog` for a user with none |
